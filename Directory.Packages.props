@@ -1,0 +1,3 @@
+<Project>
+  <Import Project="../GMG-FM-BackEndHub_APP/backend/Directory.Packages.props" />
+</Project>

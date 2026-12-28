@@ -22,11 +22,96 @@ namespace Hub.Migrations.Migraciones
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Hub.Models.Activities.CatalogActivity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("AvailableForSelection")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("CompanyInternalName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Criteria")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset?>("LastEditedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid?>("LastEditedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SourceValue")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<byte[]>("SourceValueHash")
+                        .IsRequired()
+                        .HasColumnType("binary(32)");
+
+                    b.Property<string>("SpecialProperties")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("TypeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedBy");
+
+                    b.HasIndex("LastEditedBy");
+
+                    b.HasIndex("TypeId", "SourceValueHash")
+                        .IsUnique()
+                        .HasDatabaseName("UX_CATALOG_ACTIVITY_Type_SourceHash");
+
+                    b.ToTable("CATALOG_ACTIVITY", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_CATALOG_ACTIVITY_Criteria_Json", "ISJSON([Criteria]) = 1");
+
+                            t.HasCheckConstraint("CK_CATALOG_ACTIVITY_SpecialProperties_Json", "ISJSON([SpecialProperties]) = 1");
+                        });
+                });
+
             modelBuilder.Entity("Hub.Models.ActivityTypes.ActivityType", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<long>("ActivitySyncGeneration")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(0L);
+
+                    b.Property<string>("DefaultCompanyInternalName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DefaultCriteria")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("nvarchar(max)")
+                        .HasDefaultValue("[]");
 
                     b.Property<string>("InternalName")
                         .IsRequired()
@@ -75,6 +160,8 @@ namespace Hub.Migrations.Migraciones
 
                     b.ToTable("ACTIVITY_TYPE", null, t =>
                         {
+                            t.HasCheckConstraint("CK_ACTIVITY_TYPE_DefaultCriteria_Json", "ISJSON([DefaultCriteria]) = 1");
+
                             t.HasCheckConstraint("CK_ACTIVITY_TYPE_SpecialProperties_Json", "ISJSON([SpecialProperties]) = 1");
                         });
                 });
@@ -394,6 +481,26 @@ namespace Hub.Migrations.Migraciones
                     b.HasIndex("ActorId");
 
                     b.ToTable("STUDENT_SYNC_RUN", (string)null);
+                });
+
+            modelBuilder.Entity("Hub.Models.Activities.CatalogActivity", b =>
+                {
+                    b.HasOne("Hub.Models.Identity.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Hub.Models.Identity.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("LastEditedBy")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Hub.Models.ActivityTypes.ActivityType", null)
+                        .WithMany()
+                        .HasForeignKey("TypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Hub.Models.ActivityTypes.RemotePropertyReservation", b =>

@@ -68,3 +68,9 @@ Generar migraciones y scripts no aplica cambios a una base. Antes de ejecutar `d
 El índice filtrado limita el correo entre cuentas no desactivadas y usa una intercalación sensible a acentos y sin distinción de mayúsculas. SQL Server puede tener diferencias lingüísticas frente a otras comparaciones Unicode; las direcciones admitidas y las pruebas de igualdad deben validarse contra la instancia real.
 
 La configuración de desarrollo local usa autenticación de Windows para `.\SQLEXPRESS` y `HubFM`; no contiene contraseñas. Para otros ambientes configurar `ConnectionStrings:Hub` y `Cors:AllowedOrigins` de forma apropiada, sin guardar secretos ni archivos de configuración sensibles en el repositorio.
+
+### TIP-02: plantillas y criterios
+
+La migración `Tip02ActivityTemplates` y el script `009-tip-02-criterios-plantillas.sql` sustituyen los arreglos de propiedades por las plantillas `TypeTemplate` y `ActivityTemplate`, incorporan `IsPlaceholder` con valor inicial falso y eliminan las columnas independientes de Compañía. Las propiedades y opciones existentes se conservan; los criterios múltiples o inválidos quedan vacíos para su corrección y no se selecciona uno arbitrariamente. Los valores anteriores de las columnas de Compañía no se conservan, conforme a la decisión del responsable.
+
+El script corresponde exclusivamente al intervalo desde `Rut01ActivityCatalog` hasta `Tip02ActivityTemplates`. Revisar servidor, base y prerrequisitos con TI antes de aplicarlo; el frontend, la API y el esquema de TIP-02 requieren coordinación de versión. La API no ejecuta migraciones automáticamente.

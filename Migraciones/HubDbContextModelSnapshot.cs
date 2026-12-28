@@ -28,11 +28,12 @@ namespace Hub.Migrations.Migraciones
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("ActivityTemplate")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("AvailableForSelection")
                         .HasColumnType("bit");
-
-                    b.Property<string>("CompanyInternalName")
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetimeoffset");
@@ -62,10 +63,6 @@ namespace Hub.Migrations.Migraciones
                         .IsRequired()
                         .HasColumnType("binary(32)");
 
-                    b.Property<string>("SpecialProperties")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<Guid>("TypeId")
                         .HasColumnType("uniqueidentifier");
 
@@ -87,9 +84,9 @@ namespace Hub.Migrations.Migraciones
 
                     b.ToTable("CATALOG_ACTIVITY", null, t =>
                         {
-                            t.HasCheckConstraint("CK_CATALOG_ACTIVITY_Criteria_Json", "ISJSON([Criteria]) = 1");
+                            t.HasCheckConstraint("CK_CATALOG_ACTIVITY_ActivityTemplate_Json", "ISJSON([ActivityTemplate]) = 1");
 
-                            t.HasCheckConstraint("CK_CATALOG_ACTIVITY_SpecialProperties_Json", "ISJSON([SpecialProperties]) = 1");
+                            t.HasCheckConstraint("CK_CATALOG_ACTIVITY_Criteria_Json", "ISJSON([Criteria]) = 1");
                         });
                 });
 
@@ -104,9 +101,6 @@ namespace Hub.Migrations.Migraciones
                         .HasColumnType("bigint")
                         .HasDefaultValue(0L);
 
-                    b.Property<string>("DefaultCompanyInternalName")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<string>("DefaultCriteria")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
@@ -116,6 +110,11 @@ namespace Hub.Migrations.Migraciones
                     b.Property<string>("InternalName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsPlaceholder")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -138,7 +137,7 @@ namespace Hub.Migrations.Migraciones
                         .HasMaxLength(32)
                         .HasColumnType("nvarchar(32)");
 
-                    b.Property<string>("SpecialProperties")
+                    b.Property<string>("TypeTemplate")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -162,7 +161,7 @@ namespace Hub.Migrations.Migraciones
                         {
                             t.HasCheckConstraint("CK_ACTIVITY_TYPE_DefaultCriteria_Json", "ISJSON([DefaultCriteria]) = 1");
 
-                            t.HasCheckConstraint("CK_ACTIVITY_TYPE_SpecialProperties_Json", "ISJSON([SpecialProperties]) = 1");
+                            t.HasCheckConstraint("CK_ACTIVITY_TYPE_TypeTemplate_Json", "ISJSON([TypeTemplate]) = 1");
                         });
                 });
 

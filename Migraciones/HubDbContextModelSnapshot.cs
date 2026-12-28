@@ -418,6 +418,156 @@ namespace Hub.Migrations.Migraciones
                     b.ToTable("USER_SESSION", (string)null);
                 });
 
+            modelBuilder.Entity("Hub.Models.Routes.Route", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.ToTable("ROUTE", (string)null);
+                });
+
+            modelBuilder.Entity("Hub.Models.Routes.RouteNameReservation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ComparisonKey")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<byte[]>("KeyHash")
+                        .IsRequired()
+                        .HasColumnType("binary(32)");
+
+                    b.Property<Guid>("RouteId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KeyHash");
+
+                    b.HasIndex("RouteId");
+
+                    b.ToTable("ROUTE_NAME_RESERVATION", (string)null);
+                });
+
+            modelBuilder.Entity("Hub.Models.Routes.RouteVersion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("BasedOnVersionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("RouteId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("VersionNumber")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("RouteId", "BasedOnVersionId");
+
+                    b.HasIndex("RouteId", "VersionNumber")
+                        .IsUnique();
+
+                    b.ToTable("ROUTE_VERSION", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ROUTE_VERSION_Number", "[VersionNumber] > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Hub.Models.Routes.RouteVersionActivity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ActivityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("RouteVersionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActivityId");
+
+                    b.HasIndex("RouteVersionId", "Position")
+                        .IsUnique();
+
+                    b.ToTable("ROUTE_VERSION_ACTIVITY", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ROUTE_VERSION_ACTIVITY_Position", "[Position] > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Hub.Models.Routes.RouteVersionRequirement", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ActivityTypeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("RouteVersionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActivityTypeId");
+
+                    b.HasIndex("RouteVersionId", "Position")
+                        .IsUnique();
+
+                    b.ToTable("ROUTE_VERSION_REQUIREMENT", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ROUTE_VERSION_REQUIREMENT_Position", "[Position] > 0");
+                        });
+                });
+
             modelBuilder.Entity("Hub.Models.Students.StudentRecord", b =>
                 {
                     b.Property<Guid>("Id")
@@ -576,6 +726,75 @@ namespace Hub.Migrations.Migraciones
                     b.HasOne("Hub.Models.Identity.UserAccount", null)
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Hub.Models.Routes.Route", b =>
+                {
+                    b.HasOne("Hub.Models.Identity.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Hub.Models.Routes.RouteNameReservation", b =>
+                {
+                    b.HasOne("Hub.Models.Routes.Route", null)
+                        .WithMany()
+                        .HasForeignKey("RouteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Hub.Models.Routes.RouteVersion", b =>
+                {
+                    b.HasOne("Hub.Models.Identity.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Hub.Models.Routes.Route", null)
+                        .WithMany()
+                        .HasForeignKey("RouteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Hub.Models.Routes.RouteVersion", null)
+                        .WithMany()
+                        .HasForeignKey("RouteId", "BasedOnVersionId")
+                        .HasPrincipalKey("RouteId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("Hub.Models.Routes.RouteVersionActivity", b =>
+                {
+                    b.HasOne("Hub.Models.Activities.CatalogActivity", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Hub.Models.Routes.RouteVersion", null)
+                        .WithMany()
+                        .HasForeignKey("RouteVersionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Hub.Models.Routes.RouteVersionRequirement", b =>
+                {
+                    b.HasOne("Hub.Models.ActivityTypes.ActivityType", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Hub.Models.Routes.RouteVersion", null)
+                        .WithMany()
+                        .HasForeignKey("RouteVersionId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

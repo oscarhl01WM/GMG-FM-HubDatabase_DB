@@ -568,11 +568,281 @@ namespace Hub.Migrations.Migraciones
                         });
                 });
 
+            modelBuilder.Entity("Hub.Models.Students.StudentCacheLease", b =>
+                {
+                    b.Property<string>("Resource")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTimeOffset>("ExpiresAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long>("Generation")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid?>("HolderId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("RenewedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("Resource");
+
+                    b.ToTable("STUDENT_CACHE_LEASE", (string)null);
+                });
+
+            modelBuilder.Entity("Hub.Models.Students.StudentCacheRefreshRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("AttemptCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("DeduplicationKey")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<int>("FailedCount")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("FinishedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<Guid?>("LastProcessedTargetId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<long>("LeaseGeneration")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("NextAttemptAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("OutcomeCategory")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<int>("ProcessedCount")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("RequestedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("StartedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("State")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SucceededCount")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Kind", "DeduplicationKey")
+                        .IsUnique()
+                        .HasDatabaseName("UX_STUDENT_CACHE_ACTIVE_REQUEST")
+                        .HasFilter("[State] < 2");
+
+                    b.HasIndex("State", "NextAttemptAtUtc");
+
+                    b.ToTable("STUDENT_CACHE_REFRESH_REQUEST", (string)null);
+                });
+
+            modelBuilder.Entity("Hub.Models.Students.StudentCacheSchedule", b =>
+                {
+                    b.Property<string>("Resource")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("IntervalHours")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("NextScheduledAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("Resource");
+
+                    b.ToTable("STUDENT_CACHE_SCHEDULE", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_STUDENT_CACHE_SCHEDULE_IntervalHours", "[IntervalHours] > 0 AND [IntervalHours] <= 8");
+                        });
+                });
+
+            modelBuilder.Entity("Hub.Models.Students.StudentCrmCacheRecord", b =>
+                {
+                    b.Property<Guid>("StudentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool?>("Archived")
+                        .HasColumnType("bit");
+
+                    b.Property<long>("AssociationGeneration")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ContactFailureCategory")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTimeOffset?>("ContactFetchedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("ContactIdAtFetch")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<DateTimeOffset?>("ContactLastFailureAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("ContactState")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CoordinatorId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<string>("DealFailureCategory")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTimeOffset?>("DealFetchedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("DealLastFailureAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("DealState")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FirstName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Identification")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LastName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Phone")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Pipeline")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Specialty")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("State")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TechnicalSpecialty")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("StudentId");
+
+                    b.HasIndex("CoordinatorId");
+
+                    b.ToTable("STUDENT_CRM_CACHE", (string)null);
+                });
+
+            modelBuilder.Entity("Hub.Models.Students.StudentCrmOwnerCacheRecord", b =>
+                {
+                    b.Property<string>("OwnerId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<bool?>("Active")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(320)
+                        .HasColumnType("nvarchar(320)")
+                        .UseCollation("Latin1_General_100_CI_AS_SC");
+
+                    b.Property<string>("FailureCategory")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTimeOffset?>("FetchedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("LastFailureAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("State")
+                        .HasColumnType("int");
+
+                    b.HasKey("OwnerId");
+
+                    b.HasIndex("Email");
+
+                    b.ToTable("STUDENT_CRM_OWNER_CACHE", (string)null);
+                });
+
+            modelBuilder.Entity("Hub.Models.Students.StudentCrmOwnerLookupRecord", b =>
+                {
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("FailureCategory")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTimeOffset?>("LastFailureAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("LookupAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long>("LookupGeneration")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("NextRetryAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("Outcome")
+                        .HasColumnType("int");
+
+                    b.Property<string>("OwnerId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.HasKey("AccountId");
+
+                    b.HasIndex("OwnerId");
+
+                    b.ToTable("STUDENT_CRM_OWNER_LOOKUP", (string)null);
+                });
+
             modelBuilder.Entity("Hub.Models.Students.StudentRecord", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<long>("AssociationGeneration")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(0L);
 
                     b.Property<string>("HubspotContactId")
                         .IsRequired()
@@ -797,6 +1067,29 @@ namespace Hub.Migrations.Migraciones
                         .HasForeignKey("RouteVersionId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Hub.Models.Students.StudentCrmCacheRecord", b =>
+                {
+                    b.HasOne("Hub.Models.Students.StudentRecord", null)
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Hub.Models.Students.StudentCrmOwnerLookupRecord", b =>
+                {
+                    b.HasOne("Hub.Models.Identity.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Hub.Models.Students.StudentCrmOwnerCacheRecord", null)
+                        .WithMany()
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("Hub.Models.Students.StudentSyncRun", b =>

@@ -1019,6 +1019,75 @@ namespace Hub.Migrations.Migraciones
                         });
                 });
 
+            modelBuilder.Entity("Hub.Repositories.Persistence.ActivityResultRevisionRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ActorId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("ResultId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Values")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorId");
+
+                    b.HasIndex("ResultId", "CreatedAtUtc", "Id");
+
+                    b.ToTable("ACTIVITY_RESULT_REVISION", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ACTIVITY_RESULT_REVISION_Values_Json", "ISJSON([Values]) = 1");
+                        });
+                });
+
+            modelBuilder.Entity("Hub.Repositories.Persistence.ActivityResultRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AssignmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CriterionState")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<bool>("IsComplete")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Values")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssignmentId")
+                        .IsUnique();
+
+                    b.ToTable("ACTIVITY_RESULT", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ACTIVITY_RESULT_CriterionState", "[CriterionState] IN ('pending', 'in_progress', 'failed', 'passed')");
+
+                            t.HasCheckConstraint("CK_ACTIVITY_RESULT_Values_Json", "ISJSON([Values]) = 1");
+                        });
+                });
+
             modelBuilder.Entity("Hub.Repositories.Persistence.RouteActivityExclusionRow", b =>
                 {
                     b.Property<Guid>("RouteAssignmentId")
@@ -1309,6 +1378,24 @@ namespace Hub.Migrations.Migraciones
                         });
                 });
 
+            modelBuilder.Entity("Hub.Repositories.Persistence.SyncCapabilityStateRow", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<int>("State")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ACTIVITY_SYNC_CAPABILITY", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ACTIVITY_SYNC_CAPABILITY_Singleton", "[Id] = 1");
+
+                            t.HasCheckConstraint("CK_ACTIVITY_SYNC_CAPABILITY_State", "[State] IN (0, 1, 2, 3)");
+                        });
+                });
+
             modelBuilder.Entity("Hub.Models.Activities.CatalogActivity", b =>
                 {
                     b.HasOne("Hub.Models.Identity.UserAccount", null)
@@ -1553,6 +1640,30 @@ namespace Hub.Migrations.Migraciones
                     b.HasOne("Hub.Models.Students.StudentRecord", null)
                         .WithMany()
                         .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Hub.Repositories.Persistence.ActivityResultRevisionRow", b =>
+                {
+                    b.HasOne("Hub.Models.Identity.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("ActorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Hub.Repositories.Persistence.ActivityResultRow", null)
+                        .WithMany()
+                        .HasForeignKey("ResultId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Hub.Repositories.Persistence.ActivityResultRow", b =>
+                {
+                    b.HasOne("Hub.Repositories.Persistence.ActivityAssignmentRow", null)
+                        .WithMany()
+                        .HasForeignKey("AssignmentId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

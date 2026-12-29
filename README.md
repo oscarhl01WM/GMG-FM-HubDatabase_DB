@@ -75,6 +75,24 @@ La migración `Tip02ActivityTemplates` y el script `009-tip-02-criterios-plantil
 
 El script corresponde exclusivamente al intervalo desde `Rut01ActivityCatalog` hasta `Tip02ActivityTemplates`. Revisar servidor, base y prerrequisitos con TI antes de aplicarlo; el frontend, la API y el esquema de TIP-02 requieren coordinación de versión. La API no ejecuta migraciones automáticamente.
 
+### Integración de migraciones HUB-01 y RUT-03
+
+Las migraciones provienen de ramas independientes y sus identificadores EF están intercalados por fecha. Los scripts se aplican después de `010-rut-02-rutas.sql` en este orden de dependencias: `011-hub-01-cache.sql`, `012-hub-01-cache-progreso.sql`, `013-rut-03-asignaciones.sql`, `014-rut-03-revisiones-operaciones.sql`, `015-rut-03-selecciones.sql` y `016-rut-03-omisiones.sql`. Los scripts de caché de `main` se conservan sin cambios. Los scripts de RUT-03 solo se renombraron para evitar números duplicados; su contenido y sus IDs EF permanecen iguales. Cada script comprueba su propia migración en `__EFMigrationsHistory`; si un ambiente ya recibió alguna, revisar el historial y aplicar únicamente lo que falte.
+
+El orden anterior prioriza los scripts publicados en `main` y respeta las dependencias de cada rama; los IDs EF mantienen su orden cronológico original. Los archivos designer conservan el modelo de la rama en que se crearon y el snapshot combina ambos modelos. Antes de revertir migraciones o generar una nueva, integrar también los modelos de backend y revisar el esquema e historial del ambiente; no asumir que los designers intermedios incluyen los cambios de la otra rama. No se aplican cambios a una base con esta integración.
+
 ### HUB-01-CACHE: proyección y recuperación
 
 Las migraciones `Hub01StudentCache` y `Hub01StudentCacheProgress` corresponden a los scripts incrementales idempotentes `011-hub-01-cache.sql` y `012-hub-01-cache-progreso.sql`, respectivamente. Deben revisarse y aplicarse en ese orden después de `Rut02Routes`; el segundo agrega el cursor del último objetivo confirmado para recuperar un barrido sin duplicar sus conteos. La API actualizada requiere ambos cambios de esquema y no los aplica al iniciar. La aplicación en ambientes compartidos y el uso de datos reales requieren el procedimiento y las validaciones institucionales correspondientes.
+
+### RUT-03: persistencia parcial de asignaciones
+
+La migración `20261228224436_Rut03AssignmentPersistence` y el script `013-rut-03-asignaciones.sql` agregan asignaciones de ruta y actividad, vínculos y exclusiones, con índices filtrados y claves de pertenencia. Se aplicaron dos veces en una base descartable SQL Server con datos sintéticos; no se aplicaron a una base compartida. La confirmación, revisiones y operaciones están implementadas en código local; las fuentes y validaciones institucionales siguen pendientes y la migración por sí sola no habilita la funcionalidad.
+
+Las claves compuestas preservan la correspondencia histórica de actividad y tipo: una actividad con asignaciones no puede cambiar de tipo mientras existan las referencias. Coordinar esta restricción con futuras operaciones de catálogo y no alterar scripts ni migraciones previos. Antes de aplicar en otro ambiente, revisar el historial, el script y los requisitos de integración según el procedimiento de TI.
+
+La migración posterior `20261228225825_Rut03DurableWorkflow` y el script idempotente `014-rut-03-revisiones-operaciones.sql` agregan revisiones, propuestas por negocio, operaciones y resultados. Se aplicaron dos veces solo en SQL sintético. La identidad idempotente requiere que todos los escritores utilicen el bloqueo SQL de aplicación por actor y huella y comparen la clave completa; el índice de huella deliberadamente no es único para manejar colisiones. La consulta con reautorización y el resultado durable de denegación individual se probaron con una fuente de negocio sintética; la fuente productiva permanece deshabilitada por defecto y requiere validación institucional.
+
+### RUT-03: selecciones y omisiones
+
+Las migraciones `20261229001030_Rut03RouteSelections` y `20261229002152_Rut03PreviewOmissions` y sus scripts idempotentes `015-rut-03-selecciones.sql` y `016-rut-03-omisiones.sql` agregan la selección versionada por actor y el código de omisión de cada negocio en una revisión. Se generaron a partir del modelo y se aplicaron dos veces en SQL Server aislado con datos sintéticos. También se probaron selección concurrente y omisiones durables; faltan validaciones integrales y coordinación con TI antes de cualquier despliegue; la API no ejecuta migraciones automáticamente.

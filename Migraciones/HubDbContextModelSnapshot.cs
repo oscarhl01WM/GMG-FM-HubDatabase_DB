@@ -955,6 +955,70 @@ namespace Hub.Migrations.Migraciones
                         });
                 });
 
+            modelBuilder.Entity("Hub.Repositories.Persistence.ActivityRetirementRecordRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ActivityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ActorId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AssignmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("ConcreteUnitId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<byte[]>("KeyHash")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varbinary(32)");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<Guid?>("RequirementUnitId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("RouteAssignmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("RouteVersionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("SecurityEventId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("StudentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssignmentId");
+
+                    b.HasIndex("SecurityEventId")
+                        .IsUnique();
+
+                    b.HasIndex("StudentId");
+
+                    b.HasIndex("ActorId", "KeyHash");
+
+                    b.ToTable("ACTIVITY_RETIREMENT_RECORD", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ACTIVITY_RETIREMENT_RECORD_Unit", "([ConcreteUnitId] IS NULL AND [RequirementUnitId] IS NULL AND [RouteAssignmentId] IS NULL AND [RouteVersionId] IS NULL) OR ([RouteAssignmentId] IS NOT NULL AND [RouteVersionId] IS NOT NULL AND (([ConcreteUnitId] IS NOT NULL AND [RequirementUnitId] IS NULL) OR ([ConcreteUnitId] IS NULL AND [RequirementUnitId] IS NOT NULL)))");
+                        });
+                });
+
             modelBuilder.Entity("Hub.Repositories.Persistence.ActivityResultRevisionRow", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1549,6 +1613,33 @@ namespace Hub.Migrations.Migraciones
                         .WithMany()
                         .HasForeignKey("ActivityId", "TypeId")
                         .HasPrincipalKey("Id", "TypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Hub.Repositories.Persistence.ActivityRetirementRecordRow", b =>
+                {
+                    b.HasOne("Hub.Models.Identity.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("ActorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Hub.Repositories.Persistence.ActivityAssignmentRow", null)
+                        .WithMany()
+                        .HasForeignKey("AssignmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Hub.Models.Identity.SecurityEvent", null)
+                        .WithMany()
+                        .HasForeignKey("SecurityEventId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Hub.Models.Students.StudentRecord", null)
+                        .WithMany()
+                        .HasForeignKey("StudentId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

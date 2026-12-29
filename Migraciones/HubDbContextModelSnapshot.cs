@@ -632,6 +632,349 @@ namespace Hub.Migrations.Migraciones
                     b.ToTable("STUDENT_SYNC_RUN", (string)null);
                 });
 
+            modelBuilder.Entity("Hub.Repositories.Persistence.ActivityAssignmentRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ActivityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("AssignedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("AssignedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CriterionSnapshot")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("StudentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("TemplateSnapshot")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("TypeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssignedByUserId");
+
+                    b.HasIndex("ActivityId", "TypeId");
+
+                    b.HasIndex("StudentId", "ActivityId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ACTIVITY_ASSIGNMENT_ActiveStudentActivity")
+                        .HasFilter("[Status] = 0");
+
+                    b.ToTable("ACTIVITY_ASSIGNMENT", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ACTIVITY_ASSIGNMENT_Criterion_Json", "ISJSON([CriterionSnapshot]) = 1");
+
+                            t.HasCheckConstraint("CK_ACTIVITY_ASSIGNMENT_Status", "[Status] IN (0, 1)");
+
+                            t.HasCheckConstraint("CK_ACTIVITY_ASSIGNMENT_Template_Json", "ISJSON([TemplateSnapshot]) = 1");
+                        });
+                });
+
+            modelBuilder.Entity("Hub.Repositories.Persistence.RouteActivityExclusionRow", b =>
+                {
+                    b.Property<Guid>("RouteAssignmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ActivityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ActorId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("RouteAssignmentId", "ActivityId");
+
+                    b.HasIndex("ActivityId");
+
+                    b.HasIndex("ActorId");
+
+                    b.ToTable("ROUTE_ACTIVITY_EXCLUSION", (string)null);
+                });
+
+            modelBuilder.Entity("Hub.Repositories.Persistence.RouteAssignmentOperationItemRow", b =>
+                {
+                    b.Property<Guid>("OperationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("StudentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Code")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Message")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("PreviewId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("OperationId", "StudentId");
+
+                    b.HasIndex("OperationId", "PreviewId");
+
+                    b.HasIndex("PreviewId", "StudentId");
+
+                    b.ToTable("ROUTE_ASSIGNMENT_OPERATION_ITEM", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ROUTE_OPERATION_ITEM_Result", "([Status] = 0 AND [Code] IS NULL AND [Message] IS NULL) OR ([Status] <> 0 AND [Code] IS NOT NULL AND [Message] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_ROUTE_OPERATION_ITEM_Status", "[Status] IN (0, 1, 2, 3, 4)");
+                        });
+                });
+
+            modelBuilder.Entity("Hub.Repositories.Persistence.RouteAssignmentOperationRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ActorId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<byte[]>("KeyHash")
+                        .IsRequired()
+                        .HasColumnType("binary(32)");
+
+                    b.Property<Guid>("PreviewId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("RequestFingerprint")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorId", "KeyHash")
+                        .HasDatabaseName("IX_ROUTE_OPERATION_Actor_KeyHash");
+
+                    b.HasIndex("PreviewId", "ActorId");
+
+                    b.ToTable("ROUTE_ASSIGNMENT_OPERATION", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ROUTE_ASSIGNMENT_OPERATION_Status", "[Status] IN (0, 1)");
+                        });
+                });
+
+            modelBuilder.Entity("Hub.Repositories.Persistence.RouteAssignmentRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("RouteVersionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("StudentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("RouteVersionId");
+
+                    b.HasIndex("StudentId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_ROUTE_ASSIGNMENT_ActiveStudent")
+                        .HasFilter("[Status] = 0");
+
+                    b.ToTable("ROUTE_ASSIGNMENT", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ROUTE_ASSIGNMENT_Status", "[Status] IN (0, 1)");
+                        });
+                });
+
+            modelBuilder.Entity("Hub.Repositories.Persistence.RoutePreviewBusinessRow", b =>
+                {
+                    b.Property<Guid>("PreviewId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("StudentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("DraftJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("OmissionCode")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.HasKey("PreviewId", "StudentId");
+
+                    b.HasIndex("StudentId");
+
+                    b.ToTable("ROUTE_ASSIGNMENT_PREVIEW_BUSINESS", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ROUTE_PREVIEW_BUSINESS_Json", "ISJSON([DraftJson]) = 1");
+                        });
+                });
+
+            modelBuilder.Entity("Hub.Repositories.Persistence.RoutePreviewRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ActorId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<bool>("IsInvalidated")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("RouteVersionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorId");
+
+                    b.HasIndex("RouteVersionId");
+
+                    b.ToTable("ROUTE_ASSIGNMENT_PREVIEW", (string)null);
+                });
+
+            modelBuilder.Entity("Hub.Repositories.Persistence.RouteSelectionRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ActorId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ExcludedJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FilteredJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ManualJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorId", "Id");
+
+                    b.ToTable("ROUTE_ASSIGNMENT_SELECTION", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ROUTE_SELECTION_Excluded_Json", "ISJSON([ExcludedJson]) = 1");
+
+                            t.HasCheckConstraint("CK_ROUTE_SELECTION_Filtered_Json", "ISJSON([FilteredJson]) = 1");
+
+                            t.HasCheckConstraint("CK_ROUTE_SELECTION_Manual_Json", "ISJSON([ManualJson]) = 1");
+                        });
+                });
+
+            modelBuilder.Entity("Hub.Repositories.Persistence.RouteUnitLinkRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ActivityAssignmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ActivityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("ConcreteUnitId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("RequirementUnitId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("RouteAssignmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("RouteVersionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("StudentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("TypeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RouteAssignmentId", "ActivityAssignmentId")
+                        .IsUnique();
+
+                    b.HasIndex("RouteAssignmentId", "ConcreteUnitId")
+                        .IsUnique()
+                        .HasFilter("[ConcreteUnitId] IS NOT NULL");
+
+                    b.HasIndex("RouteAssignmentId", "RequirementUnitId")
+                        .IsUnique()
+                        .HasFilter("[RequirementUnitId] IS NOT NULL");
+
+                    b.HasIndex("ConcreteUnitId", "RouteVersionId", "ActivityId");
+
+                    b.HasIndex("RequirementUnitId", "RouteVersionId", "TypeId");
+
+                    b.HasIndex("RouteAssignmentId", "StudentId", "RouteVersionId");
+
+                    b.HasIndex("ActivityAssignmentId", "StudentId", "ActivityId", "TypeId");
+
+                    b.ToTable("ROUTE_UNIT_LINK", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ROUTE_UNIT_LINK_Unit", "([ConcreteUnitId] IS NOT NULL AND [RequirementUnitId] IS NULL) OR ([ConcreteUnitId] IS NULL AND [RequirementUnitId] IS NOT NULL)");
+                        });
+                });
+
             modelBuilder.Entity("Hub.Models.Activities.CatalogActivity", b =>
                 {
                     b.HasOne("Hub.Models.Identity.UserAccount", null)
@@ -804,6 +1147,164 @@ namespace Hub.Migrations.Migraciones
                     b.HasOne("Hub.Models.Identity.UserAccount", null)
                         .WithMany()
                         .HasForeignKey("ActorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Hub.Repositories.Persistence.ActivityAssignmentRow", b =>
+                {
+                    b.HasOne("Hub.Models.Identity.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("AssignedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Hub.Models.Students.StudentRecord", null)
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Hub.Models.Activities.CatalogActivity", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId", "TypeId")
+                        .HasPrincipalKey("Id", "TypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Hub.Repositories.Persistence.RouteActivityExclusionRow", b =>
+                {
+                    b.HasOne("Hub.Models.Activities.CatalogActivity", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Hub.Models.Identity.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("ActorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Hub.Repositories.Persistence.RouteAssignmentRow", null)
+                        .WithMany()
+                        .HasForeignKey("RouteAssignmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Hub.Repositories.Persistence.RouteAssignmentOperationItemRow", b =>
+                {
+                    b.HasOne("Hub.Repositories.Persistence.RouteAssignmentOperationRow", null)
+                        .WithMany()
+                        .HasForeignKey("OperationId", "PreviewId")
+                        .HasPrincipalKey("Id", "PreviewId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Hub.Repositories.Persistence.RoutePreviewBusinessRow", null)
+                        .WithMany()
+                        .HasForeignKey("PreviewId", "StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Hub.Repositories.Persistence.RouteAssignmentOperationRow", b =>
+                {
+                    b.HasOne("Hub.Repositories.Persistence.RoutePreviewRow", null)
+                        .WithMany()
+                        .HasForeignKey("PreviewId", "ActorId")
+                        .HasPrincipalKey("Id", "ActorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Hub.Repositories.Persistence.RouteAssignmentRow", b =>
+                {
+                    b.HasOne("Hub.Models.Identity.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Hub.Models.Routes.RouteVersion", null)
+                        .WithMany()
+                        .HasForeignKey("RouteVersionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Hub.Models.Students.StudentRecord", null)
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Hub.Repositories.Persistence.RoutePreviewBusinessRow", b =>
+                {
+                    b.HasOne("Hub.Repositories.Persistence.RoutePreviewRow", null)
+                        .WithMany()
+                        .HasForeignKey("PreviewId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Hub.Models.Students.StudentRecord", null)
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Hub.Repositories.Persistence.RoutePreviewRow", b =>
+                {
+                    b.HasOne("Hub.Models.Identity.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("ActorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Hub.Models.Routes.RouteVersion", null)
+                        .WithMany()
+                        .HasForeignKey("RouteVersionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Hub.Repositories.Persistence.RouteSelectionRow", b =>
+                {
+                    b.HasOne("Hub.Models.Identity.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("ActorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Hub.Repositories.Persistence.RouteUnitLinkRow", b =>
+                {
+                    b.HasOne("Hub.Models.Routes.RouteVersionActivity", null)
+                        .WithMany()
+                        .HasForeignKey("ConcreteUnitId", "RouteVersionId", "ActivityId")
+                        .HasPrincipalKey("Id", "RouteVersionId", "ActivityId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Hub.Models.Routes.RouteVersionRequirement", null)
+                        .WithMany()
+                        .HasForeignKey("RequirementUnitId", "RouteVersionId", "TypeId")
+                        .HasPrincipalKey("Id", "RouteVersionId", "ActivityTypeId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Hub.Repositories.Persistence.RouteAssignmentRow", null)
+                        .WithMany()
+                        .HasForeignKey("RouteAssignmentId", "StudentId", "RouteVersionId")
+                        .HasPrincipalKey("Id", "StudentId", "RouteVersionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Hub.Repositories.Persistence.ActivityAssignmentRow", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityAssignmentId", "StudentId", "ActivityId", "TypeId")
+                        .HasPrincipalKey("Id", "StudentId", "ActivityId", "TypeId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

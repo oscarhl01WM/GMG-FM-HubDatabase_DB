@@ -955,70 +955,6 @@ namespace Hub.Migrations.Migraciones
                         });
                 });
 
-            modelBuilder.Entity("Hub.Repositories.Persistence.ActivityRetirementRecordRow", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("ActivityId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("ActorId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("AssignmentId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid?>("ConcreteUnitId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("IdempotencyKey")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<byte[]>("KeyHash")
-                        .IsRequired()
-                        .HasMaxLength(32)
-                        .HasColumnType("varbinary(32)");
-
-                    b.Property<string>("Reason")
-                        .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)");
-
-                    b.Property<Guid?>("RequirementUnitId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid?>("RouteAssignmentId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid?>("RouteVersionId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("SecurityEventId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("StudentId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("AssignmentId");
-
-                    b.HasIndex("SecurityEventId")
-                        .IsUnique();
-
-                    b.HasIndex("StudentId");
-
-                    b.HasIndex("ActorId", "KeyHash");
-
-                    b.ToTable("ACTIVITY_RETIREMENT_RECORD", null, t =>
-                        {
-                            t.HasCheckConstraint("CK_ACTIVITY_RETIREMENT_RECORD_Unit", "([ConcreteUnitId] IS NULL AND [RequirementUnitId] IS NULL AND [RouteAssignmentId] IS NULL AND [RouteVersionId] IS NULL) OR ([RouteAssignmentId] IS NOT NULL AND [RouteVersionId] IS NOT NULL AND (([ConcreteUnitId] IS NOT NULL AND [RequirementUnitId] IS NULL) OR ([ConcreteUnitId] IS NULL AND [RequirementUnitId] IS NOT NULL)))");
-                        });
-                });
-
             modelBuilder.Entity("Hub.Repositories.Persistence.ActivityResultRevisionRow", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1085,6 +1021,214 @@ namespace Hub.Migrations.Migraciones
                             t.HasCheckConstraint("CK_ACTIVITY_RESULT_CriterionState", "[CriterionState] IN ('pending', 'in_progress', 'failed', 'passed')");
 
                             t.HasCheckConstraint("CK_ACTIVITY_RESULT_Values_Json", "ISJSON([Values]) = 1");
+                        });
+                });
+
+            modelBuilder.Entity("Hub.Repositories.Persistence.ActivityRetirementRecordRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ActivityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ActorId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AssignmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("ConcreteUnitId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<byte[]>("KeyHash")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varbinary(32)");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<Guid?>("RequirementUnitId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("RouteAssignmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("RouteVersionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("SecurityEventId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("StudentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssignmentId");
+
+                    b.HasIndex("SecurityEventId")
+                        .IsUnique();
+
+                    b.HasIndex("StudentId");
+
+                    b.HasIndex("ActorId", "KeyHash");
+
+                    b.ToTable("ACTIVITY_RETIREMENT_RECORD", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ACTIVITY_RETIREMENT_RECORD_Unit", "([ConcreteUnitId] IS NULL AND [RequirementUnitId] IS NULL AND [RouteAssignmentId] IS NULL AND [RouteVersionId] IS NULL) OR ([RouteAssignmentId] IS NOT NULL AND [RouteVersionId] IS NOT NULL AND (([ConcreteUnitId] IS NOT NULL AND [RequirementUnitId] IS NULL) OR ([ConcreteUnitId] IS NULL AND [RequirementUnitId] IS NOT NULL)))");
+                        });
+                });
+
+            modelBuilder.Entity("Hub.Repositories.Persistence.ActivitySendAssignmentBarrierRow", b =>
+                {
+                    b.Property<Guid>("AssignmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("OperationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("AssignmentId");
+
+                    b.HasIndex("OperationId")
+                        .IsUnique();
+
+                    b.HasIndex("OperationId", "AssignmentId");
+
+                    b.ToTable("ACTIVITY_SEND_ASSIGNMENT_BARRIER", (string)null);
+                });
+
+            modelBuilder.Entity("Hub.Repositories.Persistence.ActivitySendEvidenceRow", b =>
+                {
+                    b.Property<Guid>("OperationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AssignmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("FieldIdsJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("nvarchar(24)");
+
+                    b.Property<DateTimeOffset>("RecordedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("ResultVersion")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("OperationId");
+
+                    b.HasIndex("AssignmentId", "RecordedAtUtc");
+
+                    b.HasIndex("OperationId", "AssignmentId", "ResultVersion");
+
+                    b.ToTable("ACTIVITY_SEND_EVIDENCE", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ACTIVITY_SEND_EVIDENCE_Fields_Json", "ISJSON([FieldIdsJson]) = 1");
+
+                            t.HasCheckConstraint("CK_ACTIVITY_SEND_EVIDENCE_Kind", "[Kind] IN ('confirmed','already_present')");
+                        });
+                });
+
+            modelBuilder.Entity("Hub.Repositories.Persistence.ActivitySendRequestRow", b =>
+                {
+                    b.Property<Guid>("OperationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("AcceptedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("ActorId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AssignmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("BusinessCrmId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("FailureCode")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("FrozenFields")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<byte[]>("RequestFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("varbinary(32)");
+
+                    b.Property<Guid>("ResultVersion")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("nvarchar(24)");
+
+                    b.Property<Guid>("StudentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("OperationId");
+
+                    b.HasIndex("ActorId");
+
+                    b.HasIndex("StudentId");
+
+                    b.HasIndex("AssignmentId", "AcceptedAtUtc");
+
+                    b.ToTable("ACTIVITY_SEND_REQUEST", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ACTIVITY_SEND_REQUEST_Fields_Json", "ISJSON([FrozenFields]) = 1");
+
+                            t.HasCheckConstraint("CK_ACTIVITY_SEND_REQUEST_Fingerprint", "DATALENGTH([RequestFingerprint]) = 32");
+
+                            t.HasCheckConstraint("CK_ACTIVITY_SEND_REQUEST_State", "[State] IN ('queued','dispatching','confirmed','already_present','failed_not_applied','unknown','cancelled')");
+                        });
+                });
+
+            modelBuilder.Entity("Hub.Repositories.Persistence.ActivitySendResourceBarrierRow", b =>
+                {
+                    b.Property<byte[]>("ResourceKey")
+                        .HasMaxLength(32)
+                        .HasColumnType("varbinary(32)");
+
+                    b.Property<Guid>("OperationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("ResourceKey");
+
+                    b.HasIndex("OperationId");
+
+                    b.ToTable("ACTIVITY_SEND_RESOURCE_BARRIER", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ACTIVITY_SEND_RESOURCE_BARRIER_Key", "DATALENGTH([ResourceKey]) = 32");
                         });
                 });
 
@@ -1617,6 +1761,30 @@ namespace Hub.Migrations.Migraciones
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Hub.Repositories.Persistence.ActivityResultRevisionRow", b =>
+                {
+                    b.HasOne("Hub.Models.Identity.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("ActorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Hub.Repositories.Persistence.ActivityResultRow", null)
+                        .WithMany()
+                        .HasForeignKey("ResultId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Hub.Repositories.Persistence.ActivityResultRow", b =>
+                {
+                    b.HasOne("Hub.Repositories.Persistence.ActivityAssignmentRow", null)
+                        .WithMany()
+                        .HasForeignKey("AssignmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Hub.Repositories.Persistence.ActivityRetirementRecordRow", b =>
                 {
                     b.HasOne("Hub.Models.Identity.UserAccount", null)
@@ -1644,7 +1812,27 @@ namespace Hub.Migrations.Migraciones
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Hub.Repositories.Persistence.ActivityResultRevisionRow", b =>
+            modelBuilder.Entity("Hub.Repositories.Persistence.ActivitySendAssignmentBarrierRow", b =>
+                {
+                    b.HasOne("Hub.Repositories.Persistence.ActivitySendRequestRow", null)
+                        .WithMany()
+                        .HasForeignKey("OperationId", "AssignmentId")
+                        .HasPrincipalKey("OperationId", "AssignmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Hub.Repositories.Persistence.ActivitySendEvidenceRow", b =>
+                {
+                    b.HasOne("Hub.Repositories.Persistence.ActivitySendRequestRow", null)
+                        .WithMany()
+                        .HasForeignKey("OperationId", "AssignmentId", "ResultVersion")
+                        .HasPrincipalKey("OperationId", "AssignmentId", "ResultVersion")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Hub.Repositories.Persistence.ActivitySendRequestRow", b =>
                 {
                     b.HasOne("Hub.Models.Identity.UserAccount", null)
                         .WithMany()
@@ -1652,18 +1840,24 @@ namespace Hub.Migrations.Migraciones
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Hub.Repositories.Persistence.ActivityResultRow", null)
+                    b.HasOne("Hub.Repositories.Persistence.ActivityAssignmentRow", null)
                         .WithMany()
-                        .HasForeignKey("ResultId")
+                        .HasForeignKey("AssignmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Hub.Models.Students.StudentRecord", null)
+                        .WithMany()
+                        .HasForeignKey("StudentId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Hub.Repositories.Persistence.ActivityResultRow", b =>
+            modelBuilder.Entity("Hub.Repositories.Persistence.ActivitySendResourceBarrierRow", b =>
                 {
-                    b.HasOne("Hub.Repositories.Persistence.ActivityAssignmentRow", null)
+                    b.HasOne("Hub.Repositories.Persistence.ActivitySendRequestRow", null)
                         .WithMany()
-                        .HasForeignKey("AssignmentId")
+                        .HasForeignKey("OperationId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

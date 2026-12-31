@@ -1,5 +1,9 @@
 # Base de datos del Hub
 
+### TIP-01: teléfonos y etiquetas personalizadas
+
+La migración `Tip01PhoneLabelsDescription` y el script incremental `023-tip-01-telefonos-etiquetas.sql` agregan descripción opcional y procedencia del nombre del tipo. Los nombres de propiedades especiales conservan su procedencia en JSON; no se transforman los teléfonos históricos. El script se aplicó dos veces en un SQL Server desechable con datos sintéticos y conservó un tipo anterior con descripción nula y personalización desactivada; también se verificaron la restricción de unicidad y el rollback de una actualización. No se aplicó a una base compartida. La API no ejecuta migraciones automáticamente.
+
 ## Archivos y responsabilidades
 
 - `Migraciones/` contiene las migraciones de EF Core, sus archivos `.Designer.cs` y el snapshot del modelo. Estos archivos se versionan y son la fuente de las migraciones.
